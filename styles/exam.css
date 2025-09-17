@@ -1,0 +1,761 @@
+/* 試験画面全体 */
+#examScreen {
+    background-color: #f8f9fa;
+    padding: 0;
+}
+
+/* 試験ヘッダー */
+.exam-header {
+    background-color: white;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.exam-timer {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--danger-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #fef2f2;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 1px solid #fecaca;
+}
+
+.exam-timer.warning {
+    color: #d97706;
+    background-color: #fffbeb;
+    border-color: #fcd34d;
+}
+
+.exam-timer.critical {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.exam-progress {
+    flex: 1;
+    max-width: 400px;
+    min-width: 200px;
+}
+
+.progress-bar {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.progress {
+    height: 100%;
+    background-color: var(--primary-color);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    text-align: center;
+}
+
+/* 試験コンテンツ */
+.exam-content {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.question-container {
+    flex: 1;
+    min-width: 0;
+}
+
+.question-list-container {
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 80px;
+    align-self: flex-start;
+}
+
+/* 問題カード */
+.question-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.question-number {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.question-type {
+    background-color: #e3f2fd;
+    color: #1565c0;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.question-points {
+    margin-left: auto;
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+.question-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.question-image {
+    margin: 1.5rem 0;
+    text-align: center;
+}
+
+.question-image img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* 選択肢 */
+.options-container {
+    margin: 2rem 0;
+}
+
+.option {
+    margin-bottom: 0.75rem;
+    position: relative;
+}
+
+.option input[type="radio"],
+.option input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.option label {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+    background-color: white;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 60px;
+}
+
+.option input[type="radio"] + label::before,
+.option input[type="checkbox"] + label::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    margin-right: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.15em;
+    transition: all 0.2s ease;
+}
+
+.option input[type="checkbox"] + label::before {
+    border-radius: 4px;
+}
+
+.option input[type="radio"]:checked + label,
+.option input[type="checkbox"]:checked + label {
+    background-color: #f0f7ff;
+    border-color: var(--primary-color);
+}
+
+.option input[type="radio"]:checked + label::before {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    box-shadow: inset 0 0 0 3px white;
+}
+
+.option input[type="checkbox"]:checked + label::before {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.option label:hover {
+    background-color: #f8f9fa;
+}
+
+.option.correct label {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+}
+
+.option.incorrect label {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+}
+
+/* 問題ナビゲーション */
+.question-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.question-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 問題一覧 */
+.question-list-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.question-list-header h4 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.1rem;
+    color: var(--dark-color);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+}
+
+.legend-dot.answered {
+    background-color: var(--primary-color);
+}
+
+.legend-dot.marked {
+    background-color: var(--warning-color);
+}
+
+.legend-dot.current {
+    background-color: var(--danger-color);
+}
+
+.question-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.question-number-btn {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.question-number-btn:hover {
+    background-color: #f1f3f5;
+}
+
+.question-number-btn.answered {
+    background-color: #e3f2fd;
+    border-color: #90caf9;
+    color: #1565c0;
+    font-weight: 500;
+}
+
+.question-number-btn.marked {
+    position: relative;
+    overflow: hidden;
+}
+
+.question-number-btn.marked::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 6px;
+    height: 6px;
+    background-color: var(--warning-color);
+    border-radius: 50%;
+}
+
+.question-number-btn.current {
+    background-color: var(--danger-color);
+    border-color: var(--danger-dark);
+    color: white;
+    font-weight: 600;
+}
+
+/* 結果画面 */
+.result-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: var(--box-shadow);
+    overflow: hidden;
+}
+
+.result-container h2 {
+    text-align: center;
+    padding: 1.5rem;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid var(--border-color);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.result-summary {
+    display: flex;
+    padding: 2rem;
+    gap: 2rem;
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.score-card {
+    text-align: center;
+    padding: 1.5rem 2.5rem;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    min-width: 200px;
+}
+
+.score {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.out-of {
+    font-size: 1rem;
+    color: var(--text-light);
+    font-weight: normal;
+}
+
+.score-label {
+    font-size: 1rem;
+    color: var(--text-light);
+}
+
+.result-details {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1.5rem;
+}
+
+.result-detail {
+    text-align: center;
+}
+
+.detail-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--dark-color);
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+}
+
+.detail-label {
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+.result-sections {
+    padding: 1.5rem 2rem 2rem;
+}
+
+.result-section {
+    margin-bottom: 2.5rem;
+}
+
+.result-section h3 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--dark-color);
+}
+
+.progress-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.progress-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.progress-label {
+    width: 120px;
+    font-size: 0.9rem;
+    color: var(--text-color);
+}
+
+.progress-bar-horizontal {
+    flex: 1;
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.progress.tech { background-color: #3b82f6; }
+.progress.management { background-color: #10b981; }
+.progress.strategy { background-color: #8b5cf6; }
+
+.progress-percent {
+    width: 50px;
+    text-align: right;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-light);
+}
+
+.detailed-results {
+    margin-top: 1.5rem;
+}
+
+.result-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.result-actions .btn-outline {
+    border: 1px solid var(--border-color);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.result-actions .btn-outline.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.question-review {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.review-item {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+}
+
+.review-item:hover {
+    background-color: #f8f9fa;
+}
+
+.review-question {
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.review-status {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.review-status.correct {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.review-status.incorrect {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.review-answer {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+}
+
+.review-answer.correct {
+    color: #166534;
+    font-weight: 500;
+}
+
+.review-answer.incorrect {
+    color: #991b1b;
+    font-weight: 500;
+}
+
+.review-explanation {
+    font-size: 0.875rem;
+    color: var(--text-color);
+    background-color: #f8f9fa;
+    padding: 0.75rem;
+    border-radius: 4px;
+    margin-top: 0.75rem;
+    border-right: 3px solid var(--primary-color);
+}
+
+.result-actions-bottom {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 992px) {
+    .exam-content {
+        flex-direction: column;
+    }
+    
+    .question-list-container {
+        width: 100%;
+        position: static;
+        margin-top: 2rem;
+    }
+    
+    .result-summary {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .score-card {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+    
+    .result-details {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .question-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .question-points {
+        margin-left: 0;
+        width: 100%;
+        text-align: left;
+    }
+    
+    .question-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    
+    .result-actions {
+        justify-content: center;
+    }
+    
+    .result-actions-bottom {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .result-actions-bottom .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .exam-header {
+        padding: 0.75rem 1rem;
+    }
+    
+    .exam-content {
+        padding: 1rem;
+    }
+    
+    .question-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+    
+    .result-summary,
+    .result-sections {
+        padding: 1.25rem;
+    }
+    
+    .progress-item {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .progress-label {
+        width: 100%;
+        text-align: left;
+    }
+    
+    .progress-percent {
+        width: auto;
+    }
+}
+
+/* アニメーション */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* トースト通知 */
+.toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: #333;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.toast.success {
+    background-color: var(--success-color);
+}
+
+.toast.error {
+    background-color: var(--danger-color);
+}
+
+.toast.warning {
+    background-color: var(--warning-color);
+}
+
+.toast .icon {
+    font-size: 1.25rem;
+}
+
+.toast .message {
+    flex: 1;
+}
+
+.toast .close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.8;
+    padding: 0 0.25rem;
+    line-height: 1;
+}
+
+.toast .close:hover {
+    opacity: 1;
+}

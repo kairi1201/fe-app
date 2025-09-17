@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基本情報技術者試験 模擬試験</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/exam.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ヘッダー -->
+        <header class="app-header">
+            <h1><i class="fas fa-laptop-code"></i> 基本情報技術者試験 模擬試験</h1>
+            <div class="user-menu">
+                <span id="userName">ゲスト</span>
+                <button id="loginBtn">ログイン</button>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- ホーム画面 -->
+            <section id="homeScreen" class="screen active">
+                <div class="welcome-section">
+                    <h2>基本情報技術者試験 模擬試験へようこそ</h2>
+                    <p>本番さながらの模擬試験で、試験対策を効率的に行いましょう。</p>
+                    
+                    <div class="exam-options">
+                        <div class="option-card" id="startNewExam">
+                            <i class="fas fa-play-circle"></i>
+                            <h3>新しい試験を開始</h3>
+                            <p>新規に模擬試験を開始します</p>
+                        </div>
+                        <div class="option-card" id="continueExam">
+                            <i class="fas fa-redo"></i>
+                            <h3>続きから再開</h3>
+                            <p>前回の続きから再開します</p>
+                        </div>
+                        <div class="option-card" id="viewResults">
+                            <i class="fas fa-chart-bar"></i>
+                            <h3>過去の結果</h3>
+                            <p>これまでの結果を確認</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 試験設定画面 -->
+            <section id="examSetupScreen" class="screen">
+                <h2><i class="fas fa-cog"></i> 試験の設定</h2>
+                
+                <div class="setup-options">
+                    <div class="setup-card">
+                        <h3>出題範囲</h3>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="subject" value="all" checked> 全範囲から出題
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>テクノロジ系</label>
+                            <div class="sub-options">
+                                <label><input type="checkbox" name="tech" value="basics"> 基礎理論</label>
+                                <label><input type="checkbox" name="tech" value="algo"> アルゴリズム</label>
+                                <label><input type="checkbox" name="tech" value="hardware"> ハードウェア</label>
+                                <label><input type="checkbox" name="tech" value="os"> OS</label>
+                                <label><input type="checkbox" name="tech" value="network"> ネットワーク</label>
+                                <label><input type="checkbox" name="tech" value="database"> データベース</label>
+                                <label><input type="checkbox" name="tech" value="security"> セキュリティ</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>マネジメント系</label>
+                            <div class="sub-options">
+                                <label><input type="checkbox" name="management" value="project"> プロジェクトマネジメント</label>
+                                <label><input type="checkbox" name="management" value="service"> サービスマネジメント</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>ストラテジ系</label>
+                            <div class="sub-options">
+                                <label><input type="checkbox" name="strategy" value="system"> システム戦略</label>
+                                <label><input type="checkbox" name="strategy" value="business"> 経営戦略</label>
+                                <label><input type="checkbox" name="strategy" value="legal"> 法務</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setup-card">
+                        <h3>試験設定</h3>
+                        <div class="form-group">
+                            <label>出題数</label>
+                            <select id="questionCount">
+                                <option value="10">10問（練習用）</option>
+                                <option value="20">20問（短時間用）</option>
+                                <option value="50" selected>50問（午前問題相当）</option>
+                                <option value="100">100問（模擬試験）</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>制限時間</label>
+                            <select id="timeLimit">
+                                <option value="30">30分</option>
+                                <option value="60">60分</option>
+                                <option value="90">90分</option>
+                                <option value="150" selected>150分（本番相当）</option>
+                                <option value="0">制限時間なし</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>出題形式</label>
+                            <div>
+                                <label><input type="radio" name="examType" value="normal" checked> 通常モード</label>
+                                <label><input type="radio" name="examType" value="exam"> 本番モード（途中で採点不可）</label>
+                                <label><input type="radio" name="examType" value="past"> 過去問モード</label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="pastExamOptions" style="display: none;">
+                            <label>過去問の年度・時期</label>
+                            <select id="pastExamYear" class="form-control">
+                                <option value="r5_spring">令和5年度 春期</option>
+                                <option value="r4_autumn">令和4年度 秋期</option>
+                                <option value="r4_spring">令和4年度 春期</option>
+                                <option value="r3_autumn">令和3年度 秋期</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="backToHome" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> 戻る</button>
+                    <button id="startExam" class="btn btn-primary">試験を開始 <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </section>
+
+            <!-- 試験画面 -->
+            <section id="examScreen" class="screen">
+                <div class="exam-header">
+                    <div class="exam-timer">
+                        <i class="far fa-clock"></i> <span id="timeRemaining">150:00</span>
+                    </div>
+                    <div class="exam-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text">問題 <span id="currentQuestion">1</span> / <span id="totalQuestions">50</span></div>
+                    </div>
+                    <button id="endExam" class="btn btn-danger">試験を終了</button>
+                </div>
+
+                <div class="exam-content">
+                    <div class="question-container">
+                        <div class="question-header">
+                            <span class="question-number">問題 <span id="qNum">1</span></span>
+                            <span class="question-type" id="questionType">単一選択</span>
+                            <span class="question-points" id="questionPoints">配点: 2点</span>
+                        </div>
+                        
+                        <div class="question-text" id="questionText">
+                            問題文がここに表示されます。問題文がここに表示されます。問題文がここに表示されます。
+                            問題文がここに表示されます。問題文がここに表示されます。問題文がここに表示されます。
+                        </div>
+
+                        <div class="question-image" id="questionImage">
+                            <!-- 画像がある場合に表示 -->
+                        </div>
+
+                        <div class="options-container" id="optionsContainer">
+                            <!-- 選択肢がここに動的に追加されます -->
+                            <div class="option">
+                                <input type="radio" name="answer" id="option1" value="1">
+                                <label for="option1">選択肢1</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="answer" id="option2" value="2">
+                                <label for="option2">選択肢2</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="answer" id="option3" value="3">
+                                <label for="option3">選択肢3</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="answer" id="option4" value="4">
+                                <label for="option4">選択肢4</label>
+                            </div>
+                        </div>
+
+                        <div class="question-navigation">
+                            <button id="prevQuestion" class="btn btn-secondary" disabled><i class="fas fa-chevron-left"></i> 前へ</button>
+                            <div class="question-mark">
+                                <button id="markQuestion" class="btn btn-outline"><i class="far fa-flag"></i> あとで見る</button>
+                                <span id="isMarked" style="display: none;"><i class="fas fa-flag text-warning"></i></span>
+                            </div>
+                            <div>
+                                <button id="nextQuestion" class="btn btn-primary">次へ <i class="fas fa-chevron-right"></i></button>
+                                <button id="submitExam" class="btn btn-success" style="display: none;">採点する</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-list-container">
+                        <div class="question-list-header">
+                            <h4>問題一覧</h4>
+                            <div class="legend">
+                                <span class="legend-item"><span class="legend-dot answered"></span> 回答済み</span>
+                                <span class="legend-item"><span class="legend-dot marked"></span> マーク済み</span>
+                                <span class="legend-item"><span class="legend-dot current"></span> 現在</span>
+                            </div>
+                        </div>
+                        <div class="question-grid" id="questionGrid">
+                            <!-- 問題番号のグリッドがここに動的に追加されます -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 結果画面 -->
+            <section id="resultScreen" class="screen">
+                <div class="result-container">
+                    <!-- 現在の試験結果セクション -->
+                    <div id="currentExamResult">
+                        <h2><i class="fas fa-award"></i> 試験結果</h2>
+                        
+                        <div class="result-summary">
+                            <div class="score-card">
+                                <div class="score">
+                                    <span id="resultScore">0</span>
+                                    <span class="out-of">/ 100点</span>
+                                </div>
+                                <div class="score-label">得点</div>
+                                <div class="pass-fail" id="resultPass">-</div>
+                            </div>
+                            
+                            <div class="result-details">
+                                <div class="result-detail">
+                                    <span class="detail-value" id="correctAnswers">0</span>
+                                    <span class="detail-label">正解数</span>
+                                </div>
+                                <div class="result-detail">
+                                    <span class="detail-value" id="wrongAnswers">0</span>
+                                    <span class="detail-label">不正解数</span>
+                                </div>
+                                <div class="result-detail">
+                                    <span class="detail-value" id="timeSpent">0:00</span>
+                                    <span class="detail-label">所要時間</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-sections">
+                            <div class="result-section">
+                                <h3>分野別正答率</h3>
+                                <div class="progress-bars" id="sectionScores">
+                                    <div class="progress-item">
+                                        <div class="progress-label">テクノロジ系</div>
+                                        <div class="progress-bar-horizontal">
+                                            <div class="progress tech" style="width: 0%"></div>
+                                        </div>
+                                        <div class="progress-percent">0%</div>
+                                    </div>
+                                    <div class="progress-item">
+                                        <div class="progress-label">マネジメント系</div>
+                                        <div class="progress-bar-horizontal">
+                                            <div class="progress management" style="width: 0%"></div>
+                                        </div>
+                                        <div class="progress-percent">0%</div>
+                                    </div>
+                                    <div class="progress-item">
+                                        <div class="progress-label">ストラテジ系</div>
+                                        <div class="progress-bar-horizontal">
+                                            <div class="progress strategy" style="width: 0%"></div>
+                                        </div>
+                                        <div class="progress-percent">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>詳細な結果</h3>
+                                <div class="detailed-results">
+                                    <div class="result-actions">
+                                        <button class="btn btn-outline active" data-filter="all">すべて</button>
+                                        <button class="btn btn-outline" data-filter="incorrect">不正解の問題</button>
+                                        <button class="btn btn-outline" data-filter="marked">マークした問題</button>
+                                    </div>
+                                    <div class="question-review" id="questionReview">
+                                        <!-- 問題のレビューがここに動的に追加されます -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-actions">
+                            <button id="reviewExam" class="btn btn-primary"><i class="fas fa-search"></i> 問題を確認する</button>
+                            <button id="newExam" class="btn btn-secondary"><i class="fas fa-redo"></i> 新しい試験を開始</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 過去の試験結果セクション -->
+                    <div id="pastExamResults" style="margin-top: 40px; display: none;">
+                        <h2><i class="fas fa-history"></i> 過去の試験結果</h2>
+                        <div id="pastResults">
+                            <!-- 過去の試験結果がここに動的に追加されます -->
+                        </div>
+                        <div class="result-actions" style="margin-top: 20px;">
+                            <button id="backToCurrentResult" class="btn btn-outline">
+                                <i class="fas fa-arrow-left"></i> 現在の結果に戻る
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- フッター -->
+        <footer class="app-footer">
+            <div class="container">
+                <p>&copy; 2025 基本情報技術者試験 模擬試験アプリ</p>
+                <div class="footer-links">
+                    <a href="#" id="aboutLink">このアプリについて</a>
+                    <a href="#" id="privacyLink">プライバシーポリシー</a>
+                    <a href="#" id="contactLink">お問い合わせ</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- モーダル -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">確認</h3>
+            <p id="modalMessage">本当に実行しますか？</p>
+            <div class="modal-buttons">
+                <button id="modalCancel" class="btn btn-secondary">キャンセル</button>
+                <button id="modalConfirm" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast-container"></div>
+
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>

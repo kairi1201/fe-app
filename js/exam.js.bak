@@ -1,0 +1,738 @@
+/**
+ * 基本情報技術者試験 模擬試験機能
+ * 試験の実行と採点を管理する
+ */
+
+class ExamManager {
+    constructor() {
+        this.questions = [];
+        this.currentQuestionIndex = 0;
+        this.answers = {};
+        this.startTime = null;
+        this.endTime = null;
+        this.timeLimit = 0; // 秒単位
+        this.timeSpent = 0; // 秒単位
+        this.timerInterval = null;
+        this.markedQuestions = [];
+        this.examId = null;
+        this.settings = {
+            questionCount: 10,
+            timeLimit: 60, // 分単位
+            categories: {
+                tech: true,
+                management: true,
+                strategy: true
+            },
+            examType: 'random' // 'random', 'category', 'past'
+        };
+    }
+
+    /**
+     * 試験を初期化する
+     * @param {Object} settings - 試験設定
+     */
+    init(settings = {}) {
+        this.settings = { ...this.settings, ...settings };
+        this.questions = [];
+        this.currentQuestionIndex = 0;
+        this.answers = {};
+        this.markedQuestions = [];
+        this.timeSpent = 0;
+        this.examId = 'exam-' + Date.now();
+        
+        // 問題を読み込む
+        this.loadQuestions();
+        
+        // 制限時間を秒に変換
+        this.timeLimit = this.settings.timeLimit * 60;
+        
+        // 開始時間を記録
+        this.startTime = new Date();
+        
+        // タイマーを開始
+        this.startTimer();
+        
+        // ローカルストレージに進捗を保存
+        this.saveProgress();
+    }
+
+    /**
+     * 問題を読み込む
+     */
+    loadQuestions() {
+        console.log('問題の読み込みを開始します...');
+        console.log('カテゴリ設定:', this.settings.categories);
+        
+        // 問題のプールを作成
+        const questionPool = [
+            // テクノロジ系の問題
+            {
+                id: 'q1',
+                text: '2進数 1011 を10進数で表したものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q1-o1', text: 'ア. 9', isCorrect: false },
+                    { id: 'q1-o2', text: 'イ. 10', isCorrect: false },
+                    { id: 'q1-o3', text: 'ウ. 11', isCorrect: true },
+                    { id: 'q1-o4', text: 'エ. 12', isCorrect: false }
+                ],
+                explanation: '2進数1011を10進数に変換するには、各桁の重みをかけて足し合わせます。1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 8 + 0 + 2 + 1 = 11',
+                points: 1
+            },
+            {
+                id: 'q2',
+                text: '次のうち、データベースの正規化に関する記述として適切なものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q2-o1', text: 'ア. データの重複を排除する', isCorrect: true },
+                    { id: 'q2-o2', text: 'イ. データの暗号化を行う', isCorrect: false },
+                    { id: 'q2-o3', text: 'ウ. データのバックアップを取得する', isCorrect: false },
+                    { id: 'q2-o4', text: 'エ. データの整合性を確認する', isCorrect: false }
+                ],
+                explanation: '正規化の主な目的は、データの冗長性を排除し、データの整合性を保つことです。',
+                points: 1
+            },
+            {
+                id: 'q3',
+                text: 'OSI基本参照モデルの第4層に位置するプロトコルはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q3-o1', text: 'ア. IP', isCorrect: false },
+                    { id: 'q3-o2', text: 'イ. TCP', isCorrect: true },
+                    { id: 'q3-o3', text: 'ウ. HTTP', isCorrect: false },
+                    { id: 'q3-o4', text: 'エ. Ethernet', isCorrect: false }
+                ],
+                explanation: 'OSI基本参照モデルの第4層はトランスポート層で、TCPはこの層に位置します。',
+                points: 1
+            },
+            {
+                id: 'q4',
+                text: 'IPv4のアドレス長は何ビットか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q4-o1', text: 'ア. 16ビット', isCorrect: false },
+                    { id: 'q4-o2', text: 'イ. 32ビット', isCorrect: true },
+                    { id: 'q4-o3', text: 'ウ. 64ビット', isCorrect: false },
+                    { id: 'q4-o4', text: 'エ. 128ビット', isCorrect: false }
+                ],
+                explanation: 'IPv4アドレスは32ビットで、通常は8ビットずつ4つに区切って10進数で表記します。',
+                points: 1
+            },
+            {
+                id: 'q5',
+                text: '関係データベースの主キーに関する記述として適切なものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q5-o1', text: 'ア. NULL値を含むことができる', isCorrect: false },
+                    { id: 'q5-o2', text: 'イ. 重複した値を持つことができる', isCorrect: false },
+                    { id: 'q5-o3', text: 'ウ. 一意の値でなければならない', isCorrect: true },
+                    { id: 'q5-o4', text: 'エ. 複数の列で構成することはできない', isCorrect: false }
+                ],
+                explanation: '主キーは一意の値でなければならず、NULL値を含むことはできません。また、複数の列で構成することも可能です。',
+                points: 1
+            },
+            
+            // マネジメント系の問題
+            {
+                id: 'q6',
+                text: 'プロジェクトマネジメントの3大制約条件に含まれないものはどれか。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q6-o1', text: 'ア. スコープ', isCorrect: false },
+                    { id: 'q6-o2', text: 'イ. コスト', isCorrect: false },
+                    { id: 'q6-o3', text: 'ウ. 品質', isCorrect: true },
+                    { id: 'q6-o4', text: 'エ. 時間', isCorrect: false }
+                ],
+                explanation: 'プロジェクトマネジメントの3大制約条件は、スコープ、コスト、時間（スケジュール）です。',
+                points: 1
+            },
+            {
+                id: 'q7',
+                text: 'ITILにおけるサービスデスクの機能として適切でないものはどれか。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q7-o1', text: 'ア. インシデント管理', isCorrect: false },
+                    { id: 'q7-o2', text: 'イ. サービス要求の受付', isCorrect: false },
+                    { id: 'q7-o3', text: 'ウ. システム開発', isCorrect: true },
+                    { id: 'q7-o4', text: 'エ. 問い合わせ対応', isCorrect: false }
+                ],
+                explanation: 'システム開発はサービスデスクの機能ではなく、別のプロセスで行われます。',
+                points: 1
+            },
+            {
+                id: 'q8',
+                text: 'プロジェクトのリスクマネジメントにおいて、リスク対応戦略に含まれないものはどれか。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q8-o1', text: 'ア. 回避', isCorrect: false },
+                    { id: 'q8-o2', text: 'イ. 移転', isCorrect: false },
+                    { id: 'q8-o3', text: 'ウ. 軽減', isCorrect: false },
+                    { id: 'q8-o4', text: 'エ. 無視', isCorrect: true }
+                ],
+                explanation: 'リスク対応戦略には、回避、移転、軽減、受容の4つがあります。無視は適切な対応策ではありません。',
+                points: 1
+            },
+            
+            // ストラテジ系の問題
+            {
+                id: 'q9',
+                text: 'SWOT分析における内部要因はどれか。',
+                type: 'single',
+                category: 'strategy',
+                options: [
+                    { id: 'q9-o1', text: 'ア. 強みと機会', isCorrect: false },
+                    { id: 'q9-o2', text: 'イ. 強みと脅威', isCorrect: false },
+                    { id: 'q9-o3', text: 'ウ. 強みと弱み', isCorrect: true },
+                    { id: 'q9-o4', text: 'エ. 機会と脅威', isCorrect: false }
+                ],
+                explanation: 'SWOT分析では、強み(Strengths)と弱み(Weaknesses)が内部要因、機会(Opportunities)と脅威(Threats)が外部要因です。',
+                points: 1
+            },
+            {
+                id: 'q10',
+                text: '情報セキュリティの3要素に含まれないものはどれか。',
+                type: 'single',
+                category: 'strategy',
+                options: [
+                    { id: 'q10-o1', text: 'ア. 機密性', isCorrect: false },
+                    { id: 'q10-o2', text: 'イ. 完全性', isCorrect: false },
+                    { id: 'q10-o3', text: 'ウ. 可用性', isCorrect: false },
+                    { id: 'q10-o4', text: 'エ. 信頼性', isCorrect: true }
+                ],
+                explanation: '情報セキュリティの3要素は、機密性、完全性、可用性の3つです。',
+                points: 1
+            },
+            
+            // さらに多くの問題を追加
+            {
+                id: 'q11',
+                text: 'クラウドコンピューティングのサービスモデルでないものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q11-o1', text: 'ア. IaaS', isCorrect: false },
+                    { id: 'q11-o2', text: 'イ. PaaS', isCorrect: false },
+                    { id: 'q11-o3', text: 'ウ. SaaS', isCorrect: false },
+                    { id: 'q11-o4', text: 'エ. HaaS', isCorrect: true }
+                ],
+                explanation: 'クラウドコンピューティングの主なサービスモデルは、IaaS、PaaS、SaaSの3つです。HaaSは一般的な分類ではありません。',
+                points: 1
+            },
+            {
+                id: 'q12',
+                text: 'プロジェクトのクリティカルパスに関する説明として適切なものはどれか。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q12-o1', text: 'ア. プロジェクトの最短所要期間を表す', isCorrect: true },
+                    { id: 'q12-o2', text: 'イ. 最もリスクの高い作業の経路を表す', isCorrect: false },
+                    { id: 'q12-o3', text: 'ウ. 最もコストがかかる作業の経路を表す', isCorrect: false },
+                    { id: 'q12-o4', text: 'エ. 最も多くのリソースを必要とする作業の経路を表す', isCorrect: false }
+                ],
+                explanation: 'クリティカルパスは、プロジェクトの開始から終了までで最も長い経路のことで、これがプロジェクトの最短所要期間を決定します。',
+                points: 1
+            },
+            {
+                id: 'q13',
+                text: '情報システムの調達において、RFIの説明として適切なものはどれか。',
+                type: 'single',
+                category: 'strategy',
+                options: [
+                    { id: 'q13-o1', text: 'ア. 提案依頼書', isCorrect: false },
+                    { id: 'q13-o2', text: 'イ. 見積依頼書', isCorrect: false },
+                    { id: 'q13-o3', text: 'ウ. 情報提供依頼書', isCorrect: true },
+                    { id: 'q13-o4', text: 'エ. 見積もり依頼書', isCorrect: false }
+                ],
+                explanation: 'RFI（Request For Information）は情報提供依頼書のことで、調達前にベンダーから情報を収集するために使用されます。',
+                points: 1
+            },
+            {
+                id: 'q14',
+                text: 'データベースのトランザクションのACID特性に含まれないものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q14-o1', text: 'ア. 原子性', isCorrect: false },
+                    { id: 'q14-o2', text: 'イ. 一貫性', isCorrect: false },
+                    { id: 'q14-o3', text: 'ウ. 独立性', isCorrect: true },
+                    { id: 'q14-o4', text: 'エ. 永続性', isCorrect: false }
+                ],
+                explanation: 'ACID特性は、原子性(Atomicity)、一貫性(Consistency)、分離性(Isolation)、永続性(Durability)の4つです。独立性は含まれません。',
+                points: 1
+            },
+            {
+                id: 'q15',
+                text: 'ITサービスマネジメントにおけるインシデント管理の目的として適切なものはどれか。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q15-o1', text: 'ア. 問題の根本原因を特定する', isCorrect: false },
+                    { id: 'q15-o2', text: 'イ. サービスレベル目標を達成する', isCorrect: false },
+                    { id: 'q15-o3', text: 'ウ. 通常のサービスをできるだけ早く復旧する', isCorrect: true },
+                    { id: 'q15-o4', text: 'エ. 変更のリスクを最小限に抑える', isCorrect: false }
+                ],
+                explanation: 'インシデント管理の主な目的は、ビジネスに影響を与えるインシデントを検知し、通常のサービスをできるだけ早く復旧することです。',
+                points: 1
+            },
+            {
+                id: 'q16',
+                text: '企業の競争戦略におけるコストリーダーシップ戦略の説明として適切なものはどれか。',
+                type: 'single',
+                category: 'strategy',
+                options: [
+                    { id: 'q16-o1', text: 'ア. 市場を細分化し、特定のセグメントに特化する', isCorrect: false },
+                    { id: 'q16-o2', text: 'イ. 製品やサービスに独自性を持たせて差別化を図る', isCorrect: false },
+                    { id: 'q16-o3', text: 'ウ. 業界内で最も低コストでの生産・提供を目指す', isCorrect: true },
+                    { id: 'q16-o4', text: 'エ. 新規市場に最初に参入し、先行者利益を得る', isCorrect: false }
+                ],
+                explanation: 'コストリーダーシップ戦略は、業界内で最も低いコストで製品やサービスを提供することを目指す戦略です。',
+                points: 1
+            },
+            {
+                id: 'q17',
+                text: 'オブジェクト指向の基本概念でないものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q17-o1', text: 'ア. カプセル化', isCorrect: false },
+                    { id: 'q17-o2', text: 'イ. 継承', isCorrect: false },
+                    { id: 'q17-o3', text: 'ウ. 多態性', isCorrect: false },
+                    { id: 'q17-o4', text: 'エ. 再帰', isCorrect: true }
+                ],
+                explanation: 'オブジェクト指向の基本概念は、カプセル化、継承、多態性の3つです。再帰はアルゴリズムの概念です。',
+                points: 1
+            },
+            {
+                id: 'q18',
+                text: 'プロジェクトの品質管理において、パレート図が最も有効なのはどの場面か。',
+                type: 'single',
+                category: 'management',
+                options: [
+                    { id: 'q18-o1', text: 'ア. 問題の原因を特定する', isCorrect: false },
+                    { id: 'q18-o2', text: 'イ. 問題の重要度を順位付ける', isCorrect: true },
+                    { id: 'q18-o3', text: 'ウ. 2つの変数の相関関係を調べる', isCorrect: false },
+                    { id: 'q18-o4', text: 'エ. 工程の安定性を評価する', isCorrect: false }
+                ],
+                explanation: 'パレート図は、問題を発生頻度の高い順に並べ、重要度の高い問題を特定するのに有効です。',
+                points: 1
+            },
+            {
+                id: 'q19',
+                text: '情報システムの開発において、ウォーターフォールモデルの特徴として適切でないものはどれか。',
+                type: 'single',
+                category: 'tech',
+                options: [
+                    { id: 'q19-o1', text: 'ア. 各工程の終了基準が明確', isCorrect: false },
+                    { id: 'q19-o2', text: 'イ. ドキュメントが充実する', isCorrect: false },
+                    { id: 'q19-o3', text: 'ウ. 要件の変更に柔軟に対応できる', isCorrect: true },
+                    { id: 'q19-o4', text: 'エ. 上流工程のミスが下流工程に影響する', isCorrect: false }
+                ],
+                explanation: 'ウォーターフォールモデルは、一度次の工程に進むと前の工程に戻ることが難しいため、要件の変更に柔軟に対応するのは困難です。',
+                points: 1
+            },
+            {
+                id: 'q20',
+                text: '企業の経営戦略策定において、外部環境分析に用いられるフレームワークはどれか。',
+                type: 'single',
+                category: 'strategy',
+                options: [
+                    { id: 'q20-o1', text: 'ア. バリューチェーン分析', isCorrect: false },
+                    { id: 'q20-o2', text: 'イ. 3C分析', isCorrect: false },
+                    { id: 'q20-o3', text: 'ウ. ファイブフォース分析', isCorrect: true },
+                    { id: 'q20-o4', text: 'エ. VRIO分析', isCorrect: false }
+                ],
+                explanation: 'ファイブフォース分析は、業界の競争環境を分析するためのフレームワークで、外部環境分析に用いられます。',
+                points: 1
+            }
+        ];
+
+        // 設定に基づいて問題をフィルタリング
+        let filteredQuestions = questionPool;
+        
+        // カテゴリでフィルタリング
+        const selectedCategories = Object.keys(this.settings.categories || {})
+            .filter(cat => this.settings.categories[cat]);
+            
+        if (selectedCategories.length > 0) {
+            filteredQuestions = filteredQuestions.filter(q => 
+                selectedCategories.includes(q.category)
+            );
+        
+        if (filteredQuestions.length === 0) {
+            console.error('選択されたカテゴリに該当する問題が見つかりませんでした。');
+            // デフォルトで全カテゴリを有効にする
+            filteredQuestions = questionPool;
+            console.log('全カテゴリから問題を読み込みます。問題数:', filteredQuestions.length);
+        }
+        
+        // 問題をシャッフルして指定された数だけ選択
+        this.questions = this.shuffleArray(filteredQuestions).slice(0, this.settings.questionCount);
+        console.log('問題の読み込みが完了しました。問題数:', this.questions.length);
+
+        // 問題IDをリセット（重複を防ぐため）
+        this.questions.forEach((q, index) => {
+            q.id = `q${index + 1}`;
+            q.options.forEach((opt, optIndex) => {
+                opt.id = `q${index + 1}-o${optIndex + 1}`;
+            });
+        });
+    }
+
+    /**
+     * タイマーを開始する
+     */
+    startTimer() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+        }
+        
+        this.timerInterval = setInterval(() => {
+            this.timeSpent++;
+            
+            // 制限時間に達したら自動提出
+            if (this.timeLimit > 0 && this.timeSpent >= this.timeLimit) {
+                this.endExam();
+            }
+            
+            // 進捗を保存
+            if (this.timeSpent % 30 === 0) { // 30秒ごとに保存
+                this.saveProgress();
+            }
+            
+            // イベントを発火
+            this.trigger('timeUpdate', this.getTimeRemaining());
+            
+        }, 1000);
+    }
+
+    /**
+     * 残り時間を取得する
+     * @returns {Object} 残り時間（分と秒）
+     */
+    getTimeRemaining() {
+        const remaining = Math.max(0, this.timeLimit - this.timeSpent);
+        return {
+            minutes: Math.floor(remaining / 60),
+            seconds: remaining % 60,
+            totalSeconds: remaining
+        };
+    }
+
+    /**
+     * 現在の問題を取得する
+     * @returns {Object} 現在の問題
+     */
+    getCurrentQuestion() {
+        return this.questions[this.currentQuestionIndex];
+    }
+
+    /**
+     * 指定したインデックスの問題に移動する
+     * @param {number} index - 移動先の問題のインデックス
+     * @returns {boolean} 移動に成功したかどうか
+     */
+    goToQuestion(index) {
+        if (index >= 0 && index < this.questions.length) {
+            this.currentQuestionIndex = index;
+            this.saveProgress();
+            this.trigger('questionChanged', this.getCurrentQuestion());
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 前の問題に移動する
+     * @returns {boolean} 移動に成功したかどうか
+     */
+    previousQuestion() {
+        return this.goToQuestion(this.currentQuestionIndex - 1);
+    }
+
+    /**
+     * 次の問題に移動する
+     * @returns {boolean} 移動に成功したかどうか
+     */
+    nextQuestion() {
+        return this.goToQuestion(this.currentQuestionIndex + 1);
+    }
+
+    /**
+     * 回答を保存する
+     * @param {string} questionId - 問題ID
+     * @param {Array} selectedOptions - 選択されたオプションのID配列
+     */
+    saveAnswer(questionId, selectedOptions) {
+        if (selectedOptions && selectedOptions.length > 0) {
+            this.answers[questionId] = selectedOptions;
+        } else {
+            delete this.answers[questionId];
+        }
+        
+        // 進捗を保存
+        this.saveProgress();
+        
+        // イベントを発火
+        this.trigger('answerSaved', {
+            questionId,
+            selectedOptions,
+            progress: this.getProgress()
+        });
+    }
+
+    /**
+     * 現在の問題にマークを付ける/外す
+     */
+    toggleMarkQuestion() {
+        const questionId = this.getCurrentQuestion().id;
+        const index = this.markedQuestions.indexOf(questionId);
+        
+        if (index === -1) {
+            this.markedQuestions.push(questionId);
+        } else {
+            this.markedQuestions.splice(index, 1);
+        }
+        
+        // 進捗を保存
+        this.saveProgress();
+        
+        // イベントを発火
+        this.trigger('questionMarked', {
+            questionId,
+            isMarked: this.isQuestionMarked(questionId)
+        });
+    }
+
+    /**
+     * 問題にマークが付いているか確認する
+     * @param {string} questionId - 問題ID
+     * @returns {boolean} マークされているかどうか
+     */
+    isQuestionMarked(questionId) {
+        return this.markedQuestions.includes(questionId);
+    }
+
+    /**
+     * 進捗状況を取得する
+     * @returns {Object} 進捗状況
+     */
+    getProgress() {
+        const total = this.questions.length;
+        const answered = Object.keys(this.answers).length;
+        const marked = this.markedQuestions.length;
+        
+        return {
+            total,
+            answered,
+            unanswered: total - answered,
+            marked,
+            progress: Math.round((answered / total) * 100) || 0
+        };
+    }
+
+    /**
+     * 試験を終了する
+     */
+    endExam() {
+        // タイマーを停止
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+        
+        // 終了時間を記録
+        this.endTime = new Date();
+        
+        // 採点
+        const result = this.calculateResult();
+        
+        // 進捗を保存
+        this.saveProgress(true);
+        
+        // イベントを発火
+        this.trigger('examEnded', result);
+        
+        return result;
+    }
+
+    /**
+     * 試験結果を計算する
+     * @returns {Object} 試験結果
+     */
+    calculateResult() {
+        let correctCount = 0;
+        let totalScore = 0;
+        let maxPossibleScore = 0;
+        
+        const questionResults = this.questions.map(question => {
+            const userAnswers = this.answers[question.id] || [];
+            const correctAnswers = question.options
+                .filter(opt => opt.isCorrect)
+                .map(opt => opt.id);
+                
+            // 正解判定（単一選択・複数選択両方に対応）
+            const isCorrect = correctAnswers.length === userAnswers.length &&
+                            correctAnswers.every(ans => userAnswers.includes(ans));
+            
+            if (isCorrect) {
+                correctCount++;
+                totalScore += question.points || 1;
+            }
+            
+            maxPossibleScore += question.points || 1;
+            
+            return {
+                questionId: question.id,
+                questionNumber: this.questions.indexOf(question) + 1,
+                questionText: question.text,
+                questionType: question.type,
+                userAnswers,
+                correctAnswers,
+                isCorrect,
+                explanation: question.explanation,
+                points: question.points || 1,
+                category: question.category
+            };
+        });
+        
+        // スコアを計算（100点満点に換算）
+        const score = Math.round((totalScore / maxPossibleScore) * 100);
+        
+        // セクションごとの正解率を計算
+        const sections = {
+            tech: { correct: 0, total: 0 },
+            management: { correct: 0, total: 0 },
+            strategy: { correct: 0, total: 0 }
+        };
+        
+        questionResults.forEach(result => {
+            const category = result.category || 'tech'; // デフォルトはテクノロジ系
+            if (sections[category]) {
+                sections[category].total++;
+                if (result.isCorrect) {
+                    sections[category].correct++;
+                }
+            }
+        });
+        
+        return {
+            examId: this.examId,
+            startTime: this.startTime,
+            endTime: this.endTime,
+            timeSpent: this.timeSpent,
+            totalQuestions: this.questions.length,
+            correctAnswers: correctCount,
+            score,
+            passed: score >= 60, // 60点以上で合格
+            sections,
+            questionResults
+        };
+    }
+
+    /**
+     * 進捗をローカルストレージに保存する
+     * @param {boolean} clear - 保存後にクリアするかどうか
+     */
+    saveProgress(clear = false) {
+        try {
+            const progress = {
+                examId: this.examId,
+                questions: this.questions,
+                currentQuestionIndex: this.currentQuestionIndex,
+                answers: this.answers,
+                markedQuestions: this.markedQuestions,
+                timeSpent: this.timeSpent,
+                startTime: this.startTime,
+                settings: this.settings
+            };
+            
+            localStorage.setItem('feExam_progress', JSON.stringify(progress));
+            
+            if (clear) {
+                localStorage.removeItem('feExam_progress');
+            }
+        } catch (e) {
+            console.error('進捗の保存に失敗しました', e);
+        }
+    }
+
+    /**
+     * 保存された進捗を読み込む
+     * @returns {boolean} 読み込みに成功したかどうか
+     */
+    loadProgress() {
+        try {
+            const saved = localStorage.getItem('feExam_progress');
+            if (!saved) return false;
+            
+            const progress = JSON.parse(saved);
+            
+            this.examId = progress.examId || 'exam-' + Date.now();
+            this.questions = progress.questions || [];
+            this.currentQuestionIndex = progress.currentQuestionIndex || 0;
+            this.answers = progress.answers || {};
+            this.markedQuestions = progress.markedQuestions || [];
+            this.timeSpent = progress.timeSpent || 0;
+            this.startTime = progress.startTime ? new Date(progress.startTime) : new Date();
+            this.settings = { ...this.settings, ...(progress.settings || {}) };
+            
+            // タイマーを再開
+            this.startTimer();
+            
+            return true;
+        } catch (e) {
+            console.error('進捗の読み込みに失敗しました', e);
+            return false;
+        }
+    }
+
+    /**
+     * イベントリスナー
+     */
+    _listeners = {};
+
+    /**
+     * イベントリスナーを登録する
+     * @param {string} event - イベント名
+     * @param {Function} callback - コールバック関数
+     */
+    on(event, callback) {
+        if (!this._listeners[event]) {
+            this._listeners[event] = [];
+        }
+        this._listeners[event].push(callback);
+    }
+    
+    /**
+     * イベントを発火する
+     * @param {string} event - イベント名
+     * @param {*} data - イベントデータ
+     */
+    trigger(event, data) {
+        if (!this._listeners[event]) return;
+        
+        for (const callback of this._listeners[event]) {
+            try {
+                callback(data);
+            } catch (e) {
+                console.error(`イベントハンドラの実行中にエラーが発生しました: ${event}`, e);
+            }
+        }
+    }
+}
+
+// モジュールとしてエクスポート
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ExamManager;
+}
+
+// ESモジュールとしてもエクスポート
+export default ExamManager;
