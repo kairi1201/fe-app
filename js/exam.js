@@ -399,7 +399,7 @@ class ExamManager {
      */
     saveAnswer(questionId, selectedOptions) {
         this.answers[questionId] = selectedOptions;
-        this.saveProgress();
+        this.saveProgress(); // 回答するたびに進捗を保存
     }
 
     /**
@@ -514,7 +514,8 @@ class ExamManager {
             totalQuestions,
             timeSpent: this.timeSpent,
             results,
-            sections
+            sections,
+            markedQuestions: this.markedQuestions // マークした問題のIDリストを追加
         };
     }
 

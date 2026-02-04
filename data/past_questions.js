@@ -244,6 +244,98 @@ const pastExamQuestions = {
         }
     ],
     // 他の年度・期の試験を追加...
+    "r3_autumn": [
+        {
+            id: 'r3a_01',
+            year: 2021,
+            season: 'autumn',
+            questionNumber: 1,
+            text: '2台の装置で構成されたシステムがある。装置の稼働率がいずれも0.9のとき、このシステムの稼働率が0.99になる装置の接続方法はどれか。',
+            type: 'single',
+            category: 'tech',
+            options: [
+                { id: 'r3a_01_1', text: 'ア. 2台の装置を並列に接続する。', isCorrect: true },
+                { id: 'r3a_01_2', text: 'イ. 2台の装置を直列に接続する。', isCorrect: false },
+                { id: 'r3a_01_3', text: 'ウ. どちらか一方の装置だけを使用する。', isCorrect: false },
+                { id: 'r3a_01_4', text: 'エ. 2台の装置を交互に稼働させる。', isCorrect: false }
+            ],
+            explanation: '並列システムの稼働率は 1 - (1 - A) * (1 - B) で計算される。1 - (1 - 0.9) * (1 - 0.9) = 1 - 0.1 * 0.1 = 1 - 0.01 = 0.99 となる。直列の場合は A * B = 0.9 * 0.9 = 0.81 となる。',
+            reference: '令和3年度 秋期 基本情報技術者試験 午前 問1 (参考)',
+            points: 1
+        },
+        {
+            id: 'r3a_02',
+            year: 2021,
+            season: 'autumn',
+            questionNumber: 2,
+            text: 'ハッシュ関数に関する記述として、適切なものはどれか。',
+            type: 'single',
+            category: 'tech',
+            options: [
+                { id: 'r3a_02_1', text: 'ア. 入力値が同じであれば、常に同じ出力値が得られる。', isCorrect: true },
+                { id: 'r3a_02_2', text: 'イ. 出力値から入力値を容易に復元できる。', isCorrect: false },
+                { id: 'r3a_02_3', text: 'ウ. 異なる入力値から同じ出力値が生成されることはない。', isCorrect: false },
+                { id: 'r3a_02_4', text: 'エ. 可逆的なデータ圧縮に用いられる。', isCorrect: false }
+            ],
+            explanation: 'ハッシュ関数は、同じ入力に対しては必ず同じハッシュ値を返す決定的な関数である。一方向性を持つため出力値から入力値を復元することは困難であり、衝突（異なる入力から同じ出力）が発生する可能性もある。',
+            reference: '令和3年度 秋期 基本情報技術者試験 午前 問2 (参考)',
+            points: 1
+        },
+        {
+            id: 'r3a_03',
+            year: 2021,
+            season: 'autumn',
+            questionNumber: 3,
+            text: 'プロジェクトマネジメントにおいて、WBSを作成する目的はどれか。',
+            type: 'single',
+            category: 'management',
+            options: [
+                { id: 'r3a_03_1', text: 'ア. プロジェクトのリスクを特定し、優先順位を付ける。', isCorrect: false },
+                { id: 'r3a_03_2', text: 'イ. プロジェクトの成果物を階層的に分解し、作業を明確にする。', isCorrect: true },
+                { id: 'r3a_03_3', text: 'ウ. プロジェクトのスケジュールを作成し、クリティカルパスを特定する。', isCorrect: false },
+                { id: 'r3a_03_4', text: 'エ. プロジェクトの予算を見積もり、コストを管理する。', isCorrect: false }
+            ],
+            explanation: 'WBS (Work Breakdown Structure)は、プロジェクトの成果物を達成するために必要な作業を、階層的に要素分解したものである。作業の範囲を明確にし、管理しやすくすることを目的とする。',
+            reference: '令和3年度 秋期 基本情報技術者試験 午前 問3 (参考)',
+            points: 1
+        },
+        {
+            id: 'r3a_04',
+            year: 2021,
+            season: 'autumn',
+            questionNumber: 4,
+            text: '企業の経営戦略で用いられるSWOT分析の説明として、適切なものはどれか。',
+            type: 'single',
+            category: 'strategy',
+            options: [
+                { id: 'r3a_04_1', text: 'ア. 企業の内部環境と外部環境を分析し、事業機会や事業上の脅威を明確にする。', isCorrect: true },
+                { id: 'r3a_04_2', text: 'イ. 顧客、競合、自社の3つの観点から市場環境を分析する。', isCorrect: false },
+                { id: 'r3a_04_3', text: 'ウ. 製品の市場成長率と市場占有率から、事業の将来性を分析する。', isCorrect: false },
+                { id: 'r3a_04_4', text: 'エ. 企業の活動を機能別に分類し、どの部分で付加価値が生み出されているかを分析する。', isCorrect: false }
+            ],
+            explanation: 'SWOT分析は、企業の強み(Strengths)、弱み(Weaknesses)、機会(Opportunities)、脅威(Threats)の4つの要素を評価し、経営戦略を策定するためのフレームワークである。',
+            reference: '令和3年度 秋期 基本情報技術者試験 午前 問4 (参考)',
+            points: 1
+        },
+        {
+            id: 'r3a_05',
+            year: 2021,
+            season: 'autumn',
+            questionNumber: 5,
+            text: '関係データベースにおいて、テーブルから特定の条件を満たす行を取り出す操作はどれか。',
+            type: 'single',
+            category: 'tech',
+            options: [
+                { id: 'r3a_05_1', text: 'ア. 射影 (Projection)', isCorrect: false },
+                { id: 'r3a_05_2', text: 'イ. 選択 (Selection)', isCorrect: true },
+                { id: 'r3a_05_3', text: 'ウ. 結合 (Join)', isCorrect: false },
+                { id: 'r3a_05_4', text: 'エ. 和 (Union)', isCorrect: false }
+            ],
+            explanation: '関係代数における「選択」は、テーブルから特定の条件を満たす行（タプル）を抽出する操作である。SQLではWHERE句がこれに相当する。',
+            reference: '令和3年度 秋期 基本情報技術者試験 午前 問5 (参考)',
+            points: 1
+        }
+    ]
 };
 
 // 全問題をフラットな配列に変換

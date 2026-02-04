@@ -1,0 +1,19 @@
+:root{color-scheme:light dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) {--text-color:#e5e7eb;--text-light:#9ca3af;--dark-color:#f3f4f6;--light-gray:#1f2937;--border-color:#374151;}}
+[data-theme="dark"] {--text-color:#e5e7eb;--text-light:#9ca3af;--dark-color:#f3f4f6;--light-gray:#1f2937;--border-color:#374151}
+[data-theme="dark"] body{background-color:#0f172a;color:var(--text-color)}
+[data-theme="dark"] .app-header{background-color:#111827;box-shadow:none}
+[data-theme="dark"] .card,[data-theme="dark"] .setup-card,[data-theme="dark"] .option-card,[data-theme="dark"] .modal-content,[data-theme="dark"] .question-text,[data-theme="dark"] .result-container,[data-theme="dark"] .score-card{background-color:#111827;border-color:var(--border-color)}
+[data-theme="dark"] .exam-header{background-color:#111827;box-shadow:none;border-bottom:1px solid var(--border-color)}
+[data-theme="dark"] .progress-bar,[data-theme="dark"] .progress-bar-horizontal{background-color:#374151}
+[data-theme="dark"] .progress-text,[data-theme="dark"] .detail-label,[data-theme="dark"] .out-of,[data-theme="dark"] .legend,[data-theme="dark"] .question-points{color:var(--text-light)}
+[data-theme="dark"] .option label{background-color:#0b1220;border-color:var(--border-color)}
+[data-theme="dark"] .option label:hover{background-color:#111827}
+[data-theme="dark"] .question-number-btn{background-color:#111827;border-color:var(--border-color);color:var(--text-color)}
+[data-theme="dark"] .question-number-btn:hover{background-color:#1f2937}
+[data-theme="dark"] .result-actions .btn-outline{border-color:var(--border-color);color:var(--text-color)}
+[data-theme="dark"] .review-item{border-color:var(--border-color)}
+[data-theme="dark"] .review-item:hover{background-color:#0b1220}
+[data-theme="dark"] .review-explanation{background-color:#0b1220;border-right-color:var(--primary-color)}
+[data-theme="dark"] .exam-timer{background-color:#1f2937;border-color:#334155}
+[data-theme="dark"] .toast{background-color:#111827}
